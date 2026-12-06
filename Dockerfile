@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
-FROM python:3.13-slim@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90 AS base
+FROM python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS base
 
 # - PYTHONDONTWRITEBYTECODE: no .pyc files in the container
 # - PYTHONUNBUFFERED: stream logs straight to stdout/stderr
@@ -14,7 +14,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 #   libpango / cairo / gdk-pixbuf  -> WeasyPrint PDF rendering
 #   libjpeg / zlib                 -> Pillow image handling
 #   gettext                        -> Django i18n (compilemessages)
-RUN apt-get update && apt-get install -y --no-install-recommends \
+# The upgrade pulls Debian security fixes that the pinned base image does not
+# have yet (e.g. libzstd1 CVE-2026-124851).
+RUN apt-get update && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends \
         libpq5 \
         libpango-1.0-0 \
         libpangocairo-1.0-0 \
